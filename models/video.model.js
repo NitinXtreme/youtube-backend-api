@@ -28,7 +28,15 @@ const videoSchema = new Schema(
       type: String,
       required: true,
     },
+    videoPublicId: {
+    type: String,
+    required: true,
+},
 
+thumbnailPublicId: {
+    type: String,
+    required: true,
+},
     // Duration in seconds
     duration: {
       type: Number,
@@ -49,14 +57,7 @@ const videoSchema = new Schema(
       required: true,
     },
 
-    // Users who liked the video
-    likes: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "User",
-      },
-    ],
-
+   
     // Video Category
     category: {
       type: String,

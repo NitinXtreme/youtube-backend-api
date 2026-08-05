@@ -46,10 +46,12 @@ const uploadVideo = asyncHandler(async(req,res)=>{
         title,
         description,
        videoUrl: uploadedVideo.secure_url,
+            videoPublicId: uploadedVideo.public_id,
 
         thumbnail: uploadedThumbnail.secure_url,
 
         duration: uploadedVideo.duration,
+            thumbnailPublicId: uploadedThumbnail.public_id,
 
         uploader: req.user._id,
         
@@ -208,5 +210,31 @@ const deleteVideo = asyncHandler(async(req,res)=>{
     if(!mongoose.Types.ObjectId.isValid(videoId)){
         throw new ApiError(400,"invalid video id")
     }
+
+    const video = await Video.findById(videoId)
+    if(!video){
+        throw new ApiError(400,"invalid video Id")
+    }
+
+if(video.uploader.toString()!== req.user._id.toString()){
+    throw new ApiError(403,"you are not allowed to delete this video ")
+}
+await cloudinary.uploader.destroy(video.videoPublicId,{
+    resource_type:"video"
 })
+await cloudinary.uploader.destroy(video.thumbnailPublicId)
+
+await Video.findByIdAndDelete(videoId)
+const deleteVideo = await Video.findByIdAndDelete(videoId);
+if(!deleteVideo){
+    throw new ApiError(404,"Video not found")
+}
+
+return res.status(200).json(
+    new ApiResponse(
+        200,
+        {},
+        "Video deleted successfully"
+    )
+)})
 export { uploadVideo, getAllVideos, getVideoById, updateVideo, deleteVideo }
