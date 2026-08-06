@@ -1,35 +1,40 @@
 import mongoose, { Schema } from "mongoose";
 
 const commentSchema = new Schema(
-  {
-    text: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: [1000, "Comment is too long"],
-    },
+    {
+        content: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: [1000, "Comment cannot exceed 1000 characters"],
+        },
 
-    user: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+        owner: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
 
-    video: {
-      type: Schema.Types.ObjectId,
-      ref: "Video",
-      required: true,
-    },
+        video: {
+            type: Schema.Types.ObjectId,
+            ref: "Video",
+            required: true,
+        },
 
-    isEdited: {
-      type: Boolean,
-      default: false,
+        isEdited: {
+            type: Boolean,
+            default: false,
+        },
     },
-  },
-  {
-    timestamps: true,
-  }
+    {
+        timestamps: true,
+    }
 );
+
+commentSchema.index({
+    video: 1,
+    createdAt: -1,
+});
 
 const Comment = mongoose.model("Comment", commentSchema);
 

@@ -1,53 +1,68 @@
 import mongoose, { Schema } from "mongoose";
 
 const playlistSchema = new Schema(
-  {
-    // Playlist Name
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
+    {
+        // Playlist Name
+        name: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: [100, "Playlist name cannot exceed 100 characters"],
+        },
 
-    // Playlist Description
-    description: {
-      type: String,
-      default: "",
-      trim: true,
-    },
+        // Playlist Description
+        description: {
+            type: String,
+            default: "",
+            trim: true,
+            maxlength: [500, "Description cannot exceed 500 characters"],
+        },
 
-    // Playlist Owner
-    user: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
+        // Playlist Owner
+        owner: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
 
-    // Videos inside playlist
-    videos: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Video",
-      },
-    ],
+        // Videos
+        videos: [
+            {
+                type: Schema.Types.ObjectId,
+                ref: "Video",
+            },
+        ],
 
-    // Public / Private Playlist
-    isPublic: {
-      type: Boolean,
-      default: true,
-    },
+        // Public / Private
+        isPublic: {
+            type: Boolean,
+            default: true,
+        },
 
-    // Playlist Thumbnail (Optional)
-    thumbnail: {
-      type: String,
-      default: "",
+        // Playlist Thumbnail
+        thumbnail: {
+            type: String,
+            default: "",
+        },
     },
-  },
-  {
-    timestamps: true,
-  }
+    {
+        timestamps: true,
+    }
 );
 
-const Playlist = mongoose.model("Playlist", playlistSchema);
+// Fetch all playlists of a user quickly
+playlistSchema.index({
+    owner: 1,
+});
+
+// Search playlists by name
+playlistSchema.index({
+    name: "text",
+});
+
+const Playlist = mongoose.model(
+    "Playlist",
+    playlistSchema
+);
 
 export default Playlist;
